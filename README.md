@@ -4,6 +4,7 @@ Aplicación de ejemplo escrita en Kotlin Multiplatform y Compose Multiplatform q
 
 Características principales
 - Consulta del clima actual de una ubicación usando la API de OpenWeather.
+- Cambio de ciudad mediante un buscador minimalista al tocar la ciudad actual.
 - UI construida con Compose Multiplatform (reutilizable entre targets).
 - Arquitectura limpia con capas de dominio, repositorio y presentación.
 - Inyección de dependencias con Koin.
@@ -14,20 +15,22 @@ Stack tecnológico
 - UI: Compose Multiplatform
 - HTTP: Ktor client
 - DI: Koin
+- Build: Gradle 9.9, Android Gradle Plugin 9.5, Kotlin 2.5
 - Targets: Android, iOS (SwiftUI host), Desktop (JVM), Web (WASM)
 
 Estructura relevante del proyecto
 - composeApp/src/commonMain/kotlin/org/christophertwo/weather
   - App.kt — punto de entrada multiplataforma (Composable)
-  - domain/ — modelos, DTOs, repositorio y provider del cliente HTTP
-    - OpenWeatherRepositoryImpl.kt — implementación del repositorio que consume la API
-    - HttpClientProvider.kt — proveedor del cliente Ktor
-    - dto/ y model/ — mapeos de la respuesta a dominio
-  - domain/usecase/FetchWeatherUseCase.kt — caso de uso para obtener el clima
-  - presentation/features/main — composables, viewmodel y estados (MainScreen, MainViewModel)
-  - di/ — módulos de Koin (DomainModule, ViewModelModule)
+  - core/navigation — rutas de navegación
+  - di/ — módulos de Koin (DataModule, DomainModule, ViewModelModule)
+  - features/weather/
+    - data/remote — API de OpenWeather, DTOs, mapper y cliente HTTP
+    - data/repository — implementación de WeatherRepository
+    - domain/model, domain/repository, domain/usecase — modelo, contrato y caso de uso
+    - presentation/main — pantalla MVI (state, intent, effect, components, layouts, previews y style)
+- androidApp — módulo de aplicación Android con MainActivity, Application y recursos (manifest, iconos, temas)
+- composeApp — módulo compartido Kotlin Multiplatform (targets Android, iOS, JVM y WASM)
 - iosApp — proyecto iOS con entrypoint Swift/SwiftUI que aloja el composable para iOS
-- composeApp/src/androidMain — Application y MainActivity para Android
 - composeApp/src/jvmMain / wasmJsMain — entradas para Desktop y Web
 
 Configuración necesaria
@@ -39,17 +42,17 @@ Configuración necesaria
    export OPENWEATHER_API_KEY=tu_api_key_aqui
 
    También puedes exportarla justo al ejecutar Gradle:
-   OPENWEATHER_API_KEY=tu_api_key_aqui ./gradlew :composeApp:assembleDebug
+   OPENWEATHER_API_KEY=tu_api_key_aqui ./gradlew :androidApp:assembleDebug
 
 2) Configuración adicional
-   - Asegúrate de tener Java JDK (11+ recomendado) y Android SDK si vas a compilar para Android.
+   - Asegúrate de tener JDK 17+ (AGP 9 lo requiere) y Android SDK (compileSdk 37.1) si vas a compilar para Android.
    - Para iOS, abre el workspace/ carpeta iosApp en Xcode desde macOS.
 
 Compilar y ejecutar
 Desde la raíz del proyecto (usa el wrapper incluido):
 
 - Android (ensamblar APK de debug):
-  ./gradlew :composeApp:assembleDebug
+  ./gradlew :androidApp:assembleDebug
 
   Ejecuta desde Android Studio o instala el APK en un emulador/dispositivo.
 
@@ -66,14 +69,15 @@ Desde la raíz del proyecto (usa el wrapper incluido):
 Notas de arquitectura y desarrollo
 - Inyección: Los módulos Koin están en composeApp/src/commonMain/kotlin/org/christophertwo/weather/di.
   Se inicializa en App.kt para ambientes de desarrollo.
-- Repositorio: OpenWeatherRepositoryImpl encapsula la llamada a la API y transforma DTOs a modelos de dominio.
+- Arquitectura: organización por feature (`weather`) con capas `data`, `domain` y `presentation`; la UI sigue MVI con `MainState`, `MainIntent` y `MainEffect`.
+- Repositorio: WeatherRepositoryImpl (capa data) implementa WeatherRepository (capa domain) y transforma DTOs a modelos de dominio.
 - Usecases: FetchWeatherUseCase representa la lógica de negocio para obtener el clima.
-- ViewModel: MainViewModel contiene el estado y expone acciones (MainAction) para la UI.
+- ViewModel: MainViewModel depende del caso de uso, expone estado y procesa intents.
 - HTTP: HttpClientProvider centraliza la configuración del cliente Ktor (timeouts, logging, motores según target).
 
 Pruebas
 - Hay pruebas comunes en composeApp/src/commonTest. Ejecuta:
-  ./gradlew :composeApp:check
+  ./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest
 
 Contribuir
 - Abrir issues para reportar bugs o proponer mejoras.

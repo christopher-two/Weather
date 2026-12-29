@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import org.christophertwo.weather.core.RoutesApp
-import org.christophertwo.weather.presentation.features.main.MainRoot
+import org.christophertwo.weather.core.navigation.RoutesApp
+import org.christophertwo.weather.features.weather.presentation.main.MainScreen
 
 @Composable
 fun NavigationApp(
@@ -13,10 +13,10 @@ fun NavigationApp(
 ) {
     NavHost(
         navController = navController,
-        startDestination = RoutesApp.Main.route
+        startDestination = RoutesApp.MAIN
     ) {
-        composable(RoutesApp.Main.route) {
-            MainRoot()
+        composable(RoutesApp.MAIN) {
+            MainScreen()
         }
     }
 }
