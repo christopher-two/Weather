@@ -10,6 +10,9 @@ local.properties
 captures
 .externalNativeBuild
 .cxx
+*.keystore
+*.jks
+*.idsig
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/

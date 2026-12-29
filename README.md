@@ -1,94 +1,242 @@
-# Weather — Aplicación Kotlin Multiplatform
+# Weather
 
-Aplicación de ejemplo escrita en Kotlin Multiplatform y Compose Multiplatform que muestra datos meteorológicos obtenidos desde la API de OpenWeather. El proyecto incluye targets para Android, iOS, Web (WASM) y Desktop (JVM) y está organizado para compartir lógica de dominio y UI con Compose.
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
+![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.13.0-4285F4?style=flat-square)
+![Android](https://img.shields.io/badge/Android-API%2037.1-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A?style=flat-square&logo=gradle)
+![License](https://img.shields.io/badge/License-MIT-black?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Finalizado-black?style=flat-square)
 
-Características principales
-- Consulta del clima actual de una ubicación usando la API de OpenWeather.
+> **Estado del proyecto: FINALIZADO**
+>
+> Weather ha concluido su desarrollo con la versión **v1.0.0**. El proyecto ya
+> **no se encuentra en desarrollo activo** y no recibirá nuevas funcionalidades
+> ni mantenimiento continuo. El código y los binarios se conservan como
+> referencia de la versión final.
+
+Aplicación meteorológica multiplataforma construida con **Kotlin Multiplatform**
+y **Compose Multiplatform**. Consulta el clima actual de una ciudad mediante la
+API de OpenWeather y ofrece una interfaz monocromática, minimalista y adaptativa
+para Android, iOS, escritorio JVM y web WASM.
+
+## Características
+
+- Consulta del clima actual de cualquier ciudad mediante la API de OpenWeather.
 - Cambio de ciudad mediante un buscador minimalista al tocar la ciudad actual.
-- UI construida con Compose Multiplatform (reutilizable entre targets).
-- Arquitectura limpia con capas de dominio, repositorio y presentación.
+- Reloj y fecha locales actualizados cada segundo según la zona horaria de la ciudad.
+- Interfaz minimalista en blanco y negro, con tema monocromático y soporte AMOLED.
+- Layouts adaptativos: diseño vertical para móviles y diseño 16:9 para pantallas anchas.
+- Arquitectura Clean Architecture organizada por feature, con MVI en presentación.
+- Lógica compartida entre Android, iOS, Desktop JVM y Web WASM.
 - Inyección de dependencias con Koin.
 - Cliente HTTP multiplataforma con Ktor.
 
-Stack tecnológico
-- Lenguaje: Kotlin Multiplatform (Kotlin/MPP)
-- UI: Compose Multiplatform
-- HTTP: Ktor client
-- DI: Koin
-- Build: Gradle 9.9, Android Gradle Plugin 9.5, Kotlin 2.5
-- Targets: Android, iOS (SwiftUI host), Desktop (JVM), Web (WASM)
+## Stack tecnológico
 
-Estructura relevante del proyecto
-- composeApp/src/commonMain/kotlin/org/christophertwo/weather
-  - App.kt — punto de entrada multiplataforma (Composable)
-  - core/navigation — rutas de navegación
-  - di/ — módulos de Koin (DataModule, DomainModule, ViewModelModule)
-  - features/weather/
-    - data/remote — API de OpenWeather, DTOs, mapper y cliente HTTP
-    - data/repository — implementación de WeatherRepository
-    - domain/model, domain/repository, domain/usecase — modelo, contrato y caso de uso
-    - presentation/main — pantalla MVI (state, intent, effect, components, layouts, previews y style)
-- androidApp — módulo de aplicación Android con MainActivity, Application y recursos (manifest, iconos, temas)
-- composeApp — módulo compartido Kotlin Multiplatform (targets Android, iOS, JVM y WASM)
-- iosApp — proyecto iOS con entrypoint Swift/SwiftUI que aloja el composable para iOS
-- composeApp/src/jvmMain / wasmJsMain — entradas para Desktop y Web
+| Área | Tecnología | Versión |
+| --- | --- | --- |
+| Lenguaje | Kotlin Multiplatform | 2.5.0 |
+| UI | Compose Multiplatform | 1.13.0 |
+| Android | Android Gradle Plugin | 9.5.3 |
+| Build | Gradle | 9.9.4 |
+| Android SDK | compileSdk / targetSdk / minSdk | 37.1 / 37 / 24 |
+| HTTP | Ktor Client | 3.6.3 |
+| DI | Koin | 4.2.2 |
+| Serialización | kotlinx-serialization-json | 1.13.0 |
+| Fechas | kotlinx-datetime | 0.9.1 |
+| Coroutines | kotlinx-coroutines | 1.11.0 |
+| Navegación | Navigation Compose Multiplatform | 2.10.0 |
+| Tema dinámico | MaterialKolor | 5.0.1 |
+| Dimensiones responsivas | sdp-ssp | 1.0.7 |
 
-Configuración necesaria
-1) API Key de OpenWeather
-   - Obtén una API Key en https://openweathermap.org/.
-   - Para ejecutar en local, exporta la variable de entorno OPENWEATHER_API_KEY o agrégala en tu archivo local seguro (local.properties) según prefieras.
+## Arquitectura
 
-   Ejemplo (Linux/macOS):
-   export OPENWEATHER_API_KEY=tu_api_key_aqui
+El proyecto sigue **Clean Architecture** por features y **MVI** en la capa de
+presentación. Cada feature separa sus responsabilidades en tres capas:
 
-   También puedes exportarla justo al ejecutar Gradle:
-   OPENWEATHER_API_KEY=tu_api_key_aqui ./gradlew :androidApp:assembleDebug
+- **data**: fuentes remotas, DTOs, mappers e implementaciones de repositorios.
+- **domain**: modelos, interfaces de repositorios y casos de uso.
+- **presentation**: UI y elementos MVI (`state`, `intent`, `effect`, `components`,
+  `layouts`, `previews` y tokens visuales).
 
-2) Configuración adicional
-   - Asegúrate de tener JDK 17+ (AGP 9 lo requiere) y Android SDK (compileSdk 37.1) si vas a compilar para Android.
-   - Para iOS, abre el workspace/ carpeta iosApp en Xcode desde macOS.
+El `ViewModel` depende exclusivamente de casos de uso y expone un estado
+unidireccional. Cada archivo contiene una única clase, interfaz, objeto o
+componente.
 
-Compilar y ejecutar
-Desde la raíz del proyecto (usa el wrapper incluido):
+### Estructura del proyecto
 
-- Android (ensamblar APK de debug):
-  ./gradlew :androidApp:assembleDebug
+```text
+Weather/
+├── androidApp/
+│   ├── build.gradle.kts
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── kotlin/org/christophertwo/weather/
+│       │   ├── Application.kt
+│       │   ├── MainActivity.kt
+│       │   └── preview/AppAndroidPreview.kt
+│       └── res/
+├── composeApp/
+│   ├── build.gradle.kts
+│   └── src/
+│       ├── commonMain/kotlin/org/christophertwo/weather/
+│       │   ├── App.kt
+│       │   ├── core/navigation/RoutesApp.kt
+│       │   ├── di/
+│       │   │   ├── DataModule.kt
+│       │   │   ├── DomainModule.kt
+│       │   │   └── ViewModelModule.kt
+│       │   ├── presentation/
+│       │   │   ├── navigation/NavigationApp.kt
+│       │   │   └── theme/
+│       │   │       ├── WeatherTheme.kt
+│       │   │       └── WeatherTypography.kt
+│       │   └── features/weather/
+│       │       ├── data/
+│       │       │   ├── remote/
+│       │       │   │   ├── HttpClientFactory.kt
+│       │       │   │   ├── OpenWeatherApi.kt
+│       │       │   │   ├── dto/
+│       │       │   │   └── mapper/WeatherResponseMapper.kt
+│       │       │   └── repository/WeatherRepositoryImpl.kt
+│       │       ├── domain/
+│       │       │   ├── model/Weather.kt
+│       │       │   ├── repository/WeatherRepository.kt
+│       │       │   └── usecase/FetchWeatherUseCase.kt
+│       │       └── presentation/main/
+│       │           ├── MainScreen.kt
+│       │           ├── MainViewModel.kt
+│       │           ├── state/
+│       │           ├── intent/
+│       │           ├── effect/
+│       │           ├── components/
+│       │           ├── layouts/
+│       │           ├── previews/
+│       │           └── style/
+│       ├── commonTest/
+│       ├── iosMain/
+│       ├── jvmMain/
+│       └── wasmJsMain/
+├── iosApp/
+├── gradle/libs.versions.toml
+├── gradle/wrapper/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── LICENSE
+```
 
-  Ejecuta desde Android Studio o instala el APK en un emulador/dispositivo.
+## Requisitos
 
-- Desktop (JVM):
-  ./gradlew :composeApp:run
+- **JDK 17 o superior** (el proyecto se compiló con JDK 25).
+- **Android SDK Platform 37.1** y Build Tools 36+ para compilar Android.
+- **Xcode** en macOS para compilar y ejecutar el target iOS.
+- **Node.js/Yarn** gestionados automáticamente por Gradle para el target WASM.
+- No se necesita instalar Gradle: se usa el wrapper del repositorio.
 
-- Web (WASM) — modo desarrollo (servidor web local):
-  ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+## Configuración
 
-- iOS:
-  - Abre iosApp/iosApp.xcodeproj o iosApp/ en Xcode y ejecuta la app en un simulador o dispositivo.
-  - Alternativamente, usa las tareas de Gradle para generar frameworks si lo prefieres.
+### API Key de OpenWeather
 
-Notas de arquitectura y desarrollo
-- Inyección: Los módulos Koin están en composeApp/src/commonMain/kotlin/org/christophertwo/weather/di.
-  Se inicializa en App.kt para ambientes de desarrollo.
-- Arquitectura: organización por feature (`weather`) con capas `data`, `domain` y `presentation`; la UI sigue MVI con `MainState`, `MainIntent` y `MainEffect`.
-- Repositorio: WeatherRepositoryImpl (capa data) implementa WeatherRepository (capa domain) y transforma DTOs a modelos de dominio.
-- Usecases: FetchWeatherUseCase representa la lógica de negocio para obtener el clima.
-- ViewModel: MainViewModel depende del caso de uso, expone estado y procesa intents.
-- HTTP: HttpClientProvider centraliza la configuración del cliente Ktor (timeouts, logging, motores según target).
+La aplicación utiliza una API key de OpenWeather configurada en:
 
-Pruebas
-- Hay pruebas comunes en composeApp/src/commonTest. Ejecuta:
-  ./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest
+```text
+composeApp/src/commonMain/kotlin/org/christophertwo/weather/features/weather/data/remote/OpenWeatherApi.kt
+```
 
-Contribuir
-- Abrir issues para reportar bugs o proponer mejoras.
-- Crear ramas temáticas y enviar pull requests con descripciones claras.
-- Mantener la retrocompatibilidad en los módulos compartidos cuando sea posible.
+Si haces un fork o reutilizas el proyecto, reemplaza esa clave por una propia
+obtenida en [openweathermap.org](https://openweathermap.org/).
 
-Licencia
-- Añade la licencia que prefieras en el archivo LICENSE en la raíz del repositorio.
+## Compilar y ejecutar
 
-Contacto
-- Este repositorio contiene el código de la app Weather. Para dudas internas del proyecto, revisa los comentarios en los archivos bajo composeApp/src/commonMain/kotlin/org/christophertwo/weather.
+Todos los comandos se ejecutan desde la raíz del proyecto.
 
+### Android
 
-(README generado automáticamente — editar según preferencias y añadir capturas, badge de CI, y la licencia si corresponde.)
+```bash
+# APK de debug
+./gradlew :androidApp:assembleDebug
+
+# APK de release
+./gradlew :androidApp:assembleRelease
+```
+
+El APK de debug queda en `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
+También puedes abrir el proyecto en Android Studio y ejecutar la configuración `androidApp`.
+
+### Desktop JVM
+
+```bash
+# Ejecutar la aplicación
+./gradlew :composeApp:run
+
+# Generar el paquete nativo del sistema actual
+./gradlew :composeApp:packageDistributionForCurrentOS
+
+# Generar un JAR ejecutable para el sistema actual
+./gradlew :composeApp:packageUberJarForCurrentOS
+```
+
+### Web WASM
+
+```bash
+# Servidor de desarrollo
+./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+
+# Build de producción
+./gradlew :composeApp:wasmJsBrowserDistribution
+```
+
+La salida de producción queda en `composeApp/build/dist/wasmJs/productionExecutable/`.
+
+### iOS
+
+Abre `iosApp/iosApp.xcodeproj` en Xcode desde macOS y ejecuta el esquema de la app.
+El framework compartido se genera mediante la tarea de Gradle
+`:composeApp:embedAndSignAppleFrameworkForXcode`.
+
+## Pruebas
+
+```bash
+./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest
+```
+
+## Releases
+
+La versión final está publicada en
+[GitHub Releases — v1.0.0](https://github.com/christopher-two/Weather/releases/tag/v1.0.0).
+
+| Plataforma | Artefacto |
+| --- | --- |
+| Android | `Weather-v1.0.0-android.apk` (APK release firmado) |
+| Linux (Debian/Ubuntu) | `Weather-v1.0.0-linux-amd64.deb` |
+| Linux portable | `Weather-v1.0.0-linux-x64.tar.gz` (incluye runtime) |
+| Desktop JVM | `Weather-v1.0.0-desktop.jar` |
+| Web WASM | `Weather-v1.0.0-web.zip` (sitio estático) |
+
+> El target iOS requiere macOS/Xcode para su compilación y distribución; el
+> código fuente correspondiente está incluido en el repositorio.
+
+## Estado y soporte
+
+- **Versión final:** v1.0.0 (28 de diciembre de 2026).
+- **Desarrollo activo:** finalizado.
+- **Nuevas funcionalidades:** no planificadas.
+- **Mantenimiento:** no activo. El repositorio se conserva como archivo del proyecto.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo
+[LICENSE](LICENSE) para más detalles.
+
+## Autor
+
+- **christopher-two** — [github.com/christopher-two](https://github.com/christopher-two)
+
+## Créditos
+
+- [OpenWeather](https://openweathermap.org/) por el servicio de datos meteorológicos.
+- [JetBrains](https://www.jetbrains.com/) por Kotlin y Compose Multiplatform.
+- A las comunidades y autores de Ktor, Koin, MaterialKolor, sdp-ssp y
+  Font Awesome Icons para Compose.
