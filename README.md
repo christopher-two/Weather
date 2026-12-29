@@ -19,6 +19,14 @@ y **Compose Multiplatform**. Consulta el clima actual de una ciudad mediante la
 API de OpenWeather y ofrece una interfaz monocromática, minimalista y adaptativa
 para Android, iOS, escritorio JVM y web WASM.
 
+## Capturas
+
+| Pantalla principal | Buscador de ciudad | Resultado de búsqueda |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/01-main.png" width="260" alt="Pantalla principal de Weather"> | <img src="docs/screenshots/02-city-search.png" width="260" alt="Buscador de ciudad"> | <img src="docs/screenshots/03-search-result.png" width="260" alt="Clima de Madrid"> |
+
+Capturas tomadas en Android (emulador API 37, 1080×2400).
+
 ## Características
 
 - Consulta del clima actual de cualquier ciudad mediante la API de OpenWeather.
@@ -118,6 +126,7 @@ Weather/
 │       ├── jvmMain/
 │       └── wasmJsMain/
 ├── iosApp/
+├── docs/screenshots/          # Capturas de la app para la documentación
 ├── gradle/libs.versions.toml
 ├── gradle/wrapper/
 ├── build.gradle.kts

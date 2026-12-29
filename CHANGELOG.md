@@ -39,3 +39,4 @@ y no tiene desarrollo activo posterior.
 
 - Release final **v1.0.0** con APK Android firmado, distribución Linux (`.deb`,
   app portable y JAR de escritorio) y bundle web WASM.
+- Capturas de pantalla reales de Android incluidas en el README.
